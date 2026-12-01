@@ -11,6 +11,8 @@
 *******************************************************************************
   Supports ADS1100 (original ADC) and ADS1110 (ADC v1.1).
   支持 ADS1100（原版 ADC）和 ADS1110（ADC v1.1）。
+  Unit ADC: Grove port (SDA=G32, SCL=G33). Hat ADC: Hat header (SDA=G0, SCL=G26).
+  Unit ADC 接 Grove 口（SDA=G32，SCL=G33）；Hat ADC 插顶部 Hat 接口（SDA=G0，SCL=G26）。
 */
 #include <M5StickC.h>
 #include "M5_ADS11XX.h"
@@ -19,6 +21,10 @@ ADS11XX ads;
 // Set true for Unit ADC v1.1 / Hat ADC v1.1.
 constexpr bool kUseADS1110 = false;
 constexpr adsRate_t kAdcRate = kUseADS1110 ? ADS1110_RATE_15 : RATE_8;
+// Set true for Hat ADC (Hat header), false for Unit ADC (Grove port).
+constexpr bool kUseHat = false;
+constexpr int kSdaPin = kUseHat ? 0 : 32;
+constexpr int kSclPin = kUseHat ? 26 : 33;
 
 void setup(void) {
     M5.begin();
@@ -31,7 +37,7 @@ void setup(void) {
     ads.setMode(MODE_CONTIN);
     ads.setRate(kAdcRate);
     ads.setOSMode(OSMODE_SINGLE);
-    ads.begin();
+    ads.begin(kSdaPin, kSclPin, 100000);
 }
 
 void loop(void) {
