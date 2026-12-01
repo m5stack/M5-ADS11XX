@@ -66,6 +66,10 @@ The five original board examples have been updated for the dual-model API:
 Each example contains a `kUseADS1110` switch. Keep it `false` for the
 original ADS1100 product and set it to `true` for ADC v1.1 with ADS1110.
 
+The M5StickC and M5StickCPlus examples also contain a `kUseHat` switch. Keep
+it `false` for Unit ADC on the Grove port (SDA=G32, SCL=G33) and set it to
+`true` for Hat ADC on the Hat header (SDA=G0, SCL=G26).
+
 ## Related links
 
 - [Unit ADC](https://docs.m5stack.com/en/unit/adc)
