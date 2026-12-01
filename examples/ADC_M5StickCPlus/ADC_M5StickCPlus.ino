@@ -2,74 +2,59 @@
 *******************************************************************************
 * Copyright (c) 2021 by M5Stack
 *                  Equipped with M5StickCPlus sample source code
-*                          配套  M5StickCPlus 示例源代码
+*                          配套 M5StickCPlus 示例源代码
 * Visit for more information: https://docs.m5stack.com/en/unit/adc
 * 获取更多资料请访问: https://docs.m5stack.com/zh_CN/unit/adc
 *
-* Product:  ADC.  A/D转换器
+* Product: ADC. A/D converter
 * Date: 2022/7/11
 *******************************************************************************
-  Please connect to Port,Use ADC Unit to convert 0 ~ 12V analog voltage into
-  16-bit data and display it on the screen.
-  请连接端口,利用ADC单元将0 ~12V模拟电压转换成16位数据显示在屏幕上。
+  Supports ADS1100 (original ADC) and ADS1110 (ADC v1.1).
+  支持 ADS1100（原版 ADC）和 ADS1110（ADC v1.1）。
 */
-
 #include <M5StickCPlus.h>
-#include "M5_ADS1100.h"
+#include "M5_ADS11XX.h"
 
-ADS1100 ads;
+ADS11XX ads;
+// Set true for Unit ADC v1.1 / Hat ADC v1.1.
+constexpr bool kUseADS1110 = false;
+constexpr adsRate_t kAdcRate = kUseADS1110 ? ADS1110_RATE_15 : RATE_8;
 
 void setup(void) {
-    M5.begin();             // Init M5StickCPlus.  初始化M5StickCPlus
-    M5.Lcd.setRotation(3);  // Rotating display.  旋转显示屏
-    Wire.begin(0, 26);       // Enable I2C.  启用 I2C
+    M5.begin();
+    Serial.begin(115200);
+    M5.Lcd.setRotation(3);
 
-    // The address can be changed making the option of connecting multiple
-    // devices 地址可以改变，以连接多个设备
-    ads.getAddr_ADS1100(
-        ADS1100_DEFAULT_ADDRESS);  // 0x48, 1001 000 (ADDR = GND)
-
-    // The ADC gain (PGA).  ADC增益(PGA)
-    ads.setGain(GAIN_ONE);  // 1x gain(default)
-    // ads.setGain(GAIN_TWO);       // 2x gain
-    // ads.setGain(GAIN_FOUR);      // 4x gain
-    // ads.setGain(GAIN_EIGHT);     // 8x gain
-
-    // Device operating mode.  设备工作模式
-    ads.setMode(MODE_CONTIN);  // Continuous conversion mode (default)
-    // ads.setMode(MODE_SINGLE);    // Single-conversion mode
-
-    // Data rate.  数据速率
-    ads.setRate(RATE_8);  // 8SPS (default)
-    // ads.setRate(RATE_16);        // 16SPS
-    // ads.setRate(RATE_32);        // 32SPS
-    // ads.setRate(RATE_128);       // 128SPS
-
-    ads.setOSMode(
-        OSMODE_SINGLE);  // Set to start a single-conversion.  设置开始一次转换
-
-    ads.begin();  // Sets up the Hardware.  设置硬件
-    M5.Lcd.print("ADC");
+    ads.getAddr_ADS11XX(ADS1100_DEFAULT_ADDRESS);
+    ads.setChip(kUseADS1110 ? ADS_CHIP_ADS1110 : ADS_CHIP_ADS1100);
+    ads.setGain(GAIN_ONE);
+    ads.setMode(MODE_CONTIN);
+    ads.setRate(kAdcRate);
+    ads.setOSMode(OSMODE_SINGLE);
+    ads.begin();
 }
 
 void loop(void) {
-    byte error;
-    int8_t address;
-
-    address = ads.ads_i2cAddress;
-    Wire.beginTransmission(address);
-    error = Wire.endTransmission();
-    if (error == 0)  // If the device is connected.  如果连接上设备
-    {
-        int16_t result;
-        result = ads.Measure_Differential();
+    if (!ads.isConnected()) {
         M5.Lcd.fillScreen(BLACK);
-        char data[20] = {0};
-        sprintf(data, "%d", result);
-        M5.Lcd.drawCentreString(data, 0, 20, 4);
-    } else {
-        M5.Lcd.setCursor(0, 40);
-        M5.Lcd.drawString("No Found ADC sensor.", 0, 20);
+        M5.Lcd.drawString("ADC not found", 20, 100, 2);
+        delay(1000);
+        return;
     }
+
+    int16_t result = 0;
+    if (!ads.measureDifferential(result)) {
+        M5.Lcd.fillScreen(BLACK);
+        M5.Lcd.drawString("ADC read error", 20, 100, 2);
+        Serial.printf("ADC error: %d\n", static_cast<int>(ads.getLastError()));
+        delay(1000);
+        return;
+    }
+
+    M5.Lcd.fillScreen(BLACK);
+    char data[20] = {0};
+    snprintf(data, sizeof(data), "%d", result);
+    M5.Lcd.drawCentreString(data, 120, 100, 4);
+    Serial.printf("RAW=%d\n", result);
     delay(1000);
 }

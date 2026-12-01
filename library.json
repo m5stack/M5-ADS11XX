@@ -1,16 +1,16 @@
 {
-  "name": "M5-ADS1100",
-  "description": "Library for Unit & Hat ADC",
-  "keywords": "ADS1100",
+  "name": "M5-ADS11XX",
+  "description": "Driver for ADS1100 and ADS1110 ADCs used by Unit ADC and Hat ADC",
+  "keywords": "ADS11XX, ADS1100, ADS1110, ADC, M5Stack",
   "authors": {
     "name": "M5Stack",
     "url": "http://www.m5stack.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/m5stack/M5-ADS1100.git"
+    "url": "https://github.com/m5stack/M5-ADS11XX.git"
   },
-  "version": "0.0.1",
+  "version": "0.1.0",
   "frameworks": "arduino",
   "platforms": "espressif32"
 }
